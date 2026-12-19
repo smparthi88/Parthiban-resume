@@ -121,7 +121,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
 @media print{.noprint{display:none!important}}
 
 /* ================= Screen-only redesign (print/PDF keeps the classic resume look) ================= */
-@media screen{
+@media screen,print{
 .fullwrap{background:linear-gradient(180deg,#e8eef7 0,#f4f6fb 340px);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .toolbar{gap:8px;padding:10px 22px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);box-shadow:0 1px 8px rgba(20,40,80,.08);border-bottom:0}
 .toolbar b{font-size:16px;margin-right:6px}
@@ -172,3 +172,19 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
 .doc section{padding:16px 16px 14px;border-radius:14px}
 }
 .doc table:not(.kv) td:nth-child(3),.doc table:not(.kv) td:nth-child(4){white-space:nowrap;overflow-wrap:normal}
+
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{
+@page{size:A4;margin:10mm}
+.fullwrap{background:#fff!important}
+.doc{max-width:none!important;margin:0!important;font-size:12.5px;line-height:1.45}
+.doc .dh{padding:20px 24px;margin-bottom:10px;box-shadow:none;border-radius:14px;break-inside:avoid}
+.doc h1{font-size:28px}
+.doc section{box-shadow:none;margin:0 0 9px;padding:13px 18px 11px;border-radius:12px}
+.doc h2{break-after:avoid;margin-bottom:8px}
+.doc li{margin:3px 0;break-inside:avoid}
+.doc table{display:table;overflow:visible;font-size:12px}
+.doc th,.doc td{font-size:12px;padding:6px 9px}
+.doc tbody tr:hover td{background:inherit}
+.proofpage{box-shadow:none;border:0}
+}
