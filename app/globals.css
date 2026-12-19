@@ -99,3 +99,23 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
  .proofpage{box-shadow:none;margin:0;padding:0}
  .doc a{color:#000}
 }
+
+/* ---- editing ---- */
+.toolbar b{color:var(--navy)}.toolbar .sp{flex:1}
+.toolbar .sp+button{margin-left:0}
+.toolbar .pri{margin-left:0}
+.editnote{max-width:210mm;margin:10px auto 0;background:#fff7e0;border:1px solid #ecd48a;border-radius:8px;padding:8px 12px;font-size:14px}
+.ed{outline:1px dashed #9db6d3;outline-offset:1px;min-width:1ch;display:inline-block;cursor:text;background:#f4f8fd}
+.ed:focus{outline:2px solid var(--navy);background:#fff}
+.ed:empty:before{content:attr(data-ph);color:#98a2b3;font-style:italic}
+.doc li{position:relative}
+.doc .x{border:1px solid #e3b4b0;color:#b3261e;background:#fff;border-radius:5px;font-size:11px;line-height:1;padding:2px 6px;margin-left:6px;cursor:pointer}
+.doc td.w{width:34px;border:0;padding:0 0 0 4px;background:transparent}
+.doc .add{margin:4px 0 2px;border:1px dashed var(--navy);color:var(--navy);background:#fff;border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer}
+.doc ul.nob{list-style:none;padding-left:0}
+.doc h3{font:700 11pt "Times New Roman",serif;margin:6px 0 2px}
+.doc table.kv td:first-child{width:36%}
+.doc td{overflow-wrap:anywhere}
+.doc section{break-inside:auto}
+.doc .decl p{margin-top:2px}
+@media print{.noprint{display:none!important}}

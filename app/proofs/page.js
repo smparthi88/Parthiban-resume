@@ -1,14 +1,17 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { entries, sections } from '../../data/entries';
+import { entriesOf, useResume, SECTIONS } from '../../lib/store';
 import { addFiles, allProofs, delProof, exportBackup, importBackup } from '../../lib/proofdb';
 
 const kb = (n) => (n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
 
 export default function Proofs() {
+  const { data } = useResume();
+  const entries = entriesOf(data);
+  const sections = SECTIONS.filter((x) => x.proof).map((x) => x.title);
   const [files, setFiles] = useState([]);
   const [view, setView] = useState(null); // {rec,url}
-  const [open, setOpen] = useState(sections[0]);
+  const [open, setOpen] = useState('Educational Qualifications');
   const [msg, setMsg] = useState('');
   const restore = useRef(null);
 
@@ -62,7 +65,7 @@ export default function Proofs() {
     <>
       <div className="nav"><div className="in">
         <b>Proofs</b>
-        <a href="/">← Resume</a><a href="/full">Full view</a>
+        <a href="/">← Resume</a>
         <button onClick={backup}>Backup</button>
         <button onClick={() => restore.current.click()}>Restore</button>
         <input ref={restore} type="file" accept=".json" hidden onChange={(e) => { doRestore(e.target.files[0]); e.target.value = ''; }} />

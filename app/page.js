@@ -1,141 +1,151 @@
-import * as R from '../data/resume';
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import { SECTIONS, entriesOf, uid, useResume } from '../lib/store';
+import { allProofs } from '../lib/proofdb';
 
-const Table = ({ head, rows }) => (
-  <div className="tw">
-    <table>
-      <thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
-      <tbody>
-        {rows.map((r, i) => (
-          <tr key={i}>{r.map((c, j) => <td key={j}>{j === 0 && head[0] === 'Degree' ? <b>{c}</b> : c}</td>)}</tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-);
-
-const Items = ({ items }) => (
-  <ul className="clean">
-    {items.map(([t, s]) => (
-      <li key={t}>{t}{s && <small>{s}</small>}</li>
-    ))}
-  </ul>
-);
-
-const Sub = ({ children, first }) => <h3 style={{ margin: first ? '0 0 8px' : '18px 0 8px' }}>{children}</h3>;
-
-export default function Page() {
-  const p = R.profile;
+// Text that becomes editable in Edit mode. Saves when you click away.
+function Ed({ v, on, edit, ph }) {
+  if (!edit) return <>{v}</>;
   return (
+    <span className="ed" contentEditable suppressContentEditableWarning data-ph={ph || 'type here'}
+      onBlur={(e) => { const t = e.currentTarget.innerText.replace(/\n+$/g, ''); if (t !== v) on(t); }}>{v}</span>
+  );
+}
+
+export default function Resume() {
+  const { data: d, update, replace, reset, ready } = useResume();
+  const [edit, setEdit] = useState(false);
+  const [withProofs, setWith] = useState(false);
+  const [proofs, setProofs] = useState([]);
+  const [msg, setMsg] = useState('');
+  const fileIn = useRef(null);
+
+  useEffect(() => {
+    allProofs().then((l) => setProofs(l.map((r) => ({ ...r, url: URL.createObjectURL(r.blob) })))).catch(() => {});
+  }, []);
+
+  const entries = entriesOf(d);
+  const order = Object.fromEntries(entries.map((e, i) => [e.id, i]));
+  const label = Object.fromEntries(entries.map((e) => [e.id, `${e.section}: ${e.title}`]));
+  const imgs = proofs.filter((r) => r.type.startsWith('image/') && label[r.entry]).sort((a, b) => order[a.entry] - order[b.entry]);
+  const pdfs = proofs.filter((r) => !r.type.startsWith('image/') && label[r.entry]);
+
+  const backup = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' }));
+    a.download = 'resume-data-backup.json'; a.click();
+  };
+  const restore = async (f) => {
+    if (!f) return;
+    try { replace(JSON.parse(await f.text())); setMsg('Restored from backup.'); } catch { setMsg('That file could not be read.'); }
+  };
+
+  // ---- generic list helpers (key may be a top-level list or a responsibility group) ----
+  const listOf = (c, key, gid) => (gid ? c.resp.find((g) => g.id === gid).items : c[key]);
+  const setItem = (key, id, t, gid) => update((c) => { listOf(c, key, gid).find((x) => x.id === id).t = t; });
+  const delItem = (key, id, gid) => update((c) => { const l = listOf(c, key, gid); l.splice(l.findIndex((x) => x.id === id), 1); });
+  const addItem = (key, gid) => update((c) => { listOf(c, key, gid).push({ id: uid(), t: 'New entry' }); });
+
+  const List = ({ k, gid, items, bullets = true }) => (
     <>
-      <div className="nav"><div className="in">
-        <b>{p.name}</b>
-        <a href="#about">About</a><a href="#experience">Experience</a><a href="#education">Education</a>
-        <a href="#research">Research</a><a href="#projects">Projects</a>
-        <a className="h" href="#training">Training</a><a className="h" href="#roles">Roles</a><a href="#contact">Contact</a>
-        <a href="/full" style={{ fontWeight: 600 }}>Full view / PDF</a><a href="/proofs">Proofs</a>
-      </div></div>
-
-      <header className="hero"><div className="in">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/photo.jpg" alt={`Portrait of ${p.name}`} />
-        <div>
-          <h1>{p.name}</h1>
-          <div className="q">{p.quals}</div>
-          <div className="role">{p.role}</div>
-          <div className="org">{p.org}</div>
-          <div className="chips">
-            <a href={`mailto:${p.email}`}>{p.email}</a>
-            <a href={`tel:${p.phone.replace(/\s/g, '')}`}>{p.phone}</a>
-            <a href={`https://${p.github}`} target="_blank" rel="noopener noreferrer">{p.github}</a>
-          </div>
-        </div>
-      </div></header>
-
-      <main>
-        <section id="about">
-          <h2>About</h2>
-          <div className="card">{p.about}</div>
-          <div className="stats">
-            {R.stats.map(([n, l]) => <div className="stat" key={l}><b>{n}</b><span>{l}</span></div>)}
-          </div>
-        </section>
-
-        <section id="experience">
-          <h2>Experience <small>Assistant Professor</small></h2>
-          <div className="tl">
-            {R.experience.map((e) => (
-              <div className={`it${e.now ? ' now' : ''}`} key={e.inst}>
-                <h3>{e.inst}{e.now && <span className="badge">Current</span>}</h3>
-                <div className="when">{e.when}</div>
-              </div>
-            ))}
-          </div>
-          <Sub>Subjects handled</Sub>
-          <div className="card">{R.subjects.map((s) => <span className="tag" key={s}>{s}</span>)}</div>
-        </section>
-
-        <section id="education">
-          <h2>Education</h2>
-          <Table head={['Degree', 'Institution', 'Year', 'Score']} rows={R.education} />
-        </section>
-
-        <section id="research">
-          <h2>Research &amp; Publications</h2>
-          <Sub first>Journal (under review)</Sub><Items items={R.journals} />
-          <Sub>Books</Sub><Items items={R.books} />
-          <Sub>Conference papers</Sub><Items items={R.conferences} />
-          <Sub>Patent</Sub><Items items={R.patents} />
-        </section>
-
-        <section id="projects">
-          <h2>Projects</h2>
-          <div className="cols">
-            {R.projects.map((x) => (
-              <div className="card proj" key={x.title}>
-                <h3>{x.title}</h3><span>{x.desc}</span>
-                <a href={`https://${x.link}`} target="_blank" rel="noopener noreferrer">{x.link}</a>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section id="training">
-          <h2>Training &amp; Certifications</h2>
-          <Sub first>Certifications</Sub>
-          <Items items={R.certifications.map((c) => [c])} />
-          <Sub>Faculty development programmes &amp; workshops</Sub>
-          <Table head={['Programme', 'Organised by', 'Year']} rows={R.fdp} />
-          <Sub>NPTEL &amp; IIT Bombay courses</Sub>
-          <Table head={['Course', 'Offered by', 'Score', 'Remarks']} rows={R.nptel} />
-        </section>
-
-        <section id="roles">
-          <h2>Responsibilities &amp; Memberships</h2>
-          <div className="cols">
-            {[
-              ['Recent roles (Kongunadu College, IT Dept)', R.recentRoles],
-              ['Earlier institutions', R.earlierRoles],
-              ['Professional memberships', R.memberships],
-            ].map(([t, l]) => (
-              <div className="card" key={t}>
-                <h3 style={{ marginTop: 0 }}>{t}</h3>
-                <ul style={{ margin: 0, paddingLeft: 20 }}>{l.map((x) => <li key={x}>{x}</li>)}</ul>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section id="contact">
-          <h2>Contact</h2>
-          <div className="contact">
-            <div className="card"><b>Email</b><br /><a href={`mailto:${p.email}`}>{p.email}</a></div>
-            <div className="card"><b>Phone</b><br /><a href={`tel:${p.phone.replace(/\s/g, '')}`}>{p.phone}</a></div>
-            <div className="card"><b>GitHub</b><br /><a href={`https://${p.github}`} target="_blank" rel="noopener noreferrer">{p.github}</a></div>
-            <div className="card"><b>Address</b><br />{p.address}</div>
-          </div>
-        </section>
-      </main>
-      <footer>© {p.name} · Resume web page</footer>
+      <ul className={bullets ? '' : 'nob'}>
+        {items.map((x) => (
+          <li key={x.id}>
+            <Ed edit={edit} v={x.t} on={(t) => setItem(k, x.id, t, gid)} />
+            {edit && <button className="x noprint" title="Delete this line" onClick={() => delItem(k, x.id, gid)}>✕</button>}
+          </li>
+        ))}
+      </ul>
+      {edit && <button className="add noprint" onClick={() => addItem(k, gid)}>+ Add line</button>}
     </>
+  );
+
+  const Table = ({ s }) => {
+    const t = d[s.key];
+    const rows = edit ? t.rows : t.rows.filter((r) => !r.priv || r.c[1]);
+    return (
+      <>
+        <table className={s.kv ? 'kv' : ''}>
+          {!s.kv && <thead><tr>{t.head.map((h, i) => <th key={i}>{h}</th>)}{edit && <th className="noprint" />}</tr></thead>}
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id}>
+                {r.c.map((cell, i) => (
+                  <td key={i}>
+                    <Ed edit={edit} v={cell} ph={r.priv && i === 1 ? 'private – stays in this browser only' : undefined}
+                      on={(v) => update((c) => { c[s.key].rows.find((x) => x.id === r.id).c[i] = v; })} />
+                  </td>
+                ))}
+                {edit && <td className="noprint w"><button className="x" title="Delete row" onClick={() => update((c) => { const rr = c[s.key].rows; rr.splice(rr.findIndex((x) => x.id === r.id), 1); })}>✕</button></td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {edit && <button className="add noprint" onClick={() => update((c) => { c[s.key].rows.push({ id: uid(), c: t.head.map(() => ''), priv: false }); })}>+ Add row</button>}
+      </>
+    );
+  };
+
+  const body = (s) => {
+    if (s.type === 'text') return <p><Ed edit={edit} v={d[s.key]} on={(v) => update((c) => { c[s.key] = v; })} /></p>;
+    if (s.type === 'table') return Table({ s });
+    if (s.type === 'list') return List({ k: s.key, items: d[s.key] });
+    if (s.type === 'lines') return List({ k: s.key, items: d[s.key], bullets: false });
+    if (s.type === 'groups') return d.resp.map((g) => (
+      <div key={g.id}>
+        <h3><Ed edit={edit} v={g.title} on={(v) => update((c) => { c.resp.find((x) => x.id === g.id).title = v; })} /></h3>
+        {List({ k: 'resp', gid: g.id, items: g.items })}
+      </div>
+    ));
+    return null;
+  };
+
+  return (
+    <div className="fullwrap">
+      <div className="toolbar noprint">
+        <b>Resume</b>
+        <button className={edit ? 'pri' : ''} onClick={() => setEdit(!edit)}>{edit ? '✔ Done editing' : '✏ Edit'}</button>
+        <a href="/proofs">Attach proofs</a>
+        <label><input type="checkbox" checked={withProofs} onChange={(e) => setWith(e.target.checked)} /> add image proofs after resume ({imgs.length})</label>
+        <span className="sp" />
+        <button onClick={backup}>Backup</button>
+        <button onClick={() => fileIn.current.click()}>Restore</button>
+        <input ref={fileIn} type="file" accept=".json" hidden onChange={(e) => { restore(e.target.files[0]); e.target.value = ''; }} />
+        <button onClick={() => { if (confirm('Discard all your edits and go back to the original resume?')) reset(); }}>Reset</button>
+        <button className="pri" onClick={() => window.print()}>Print / Save as PDF</button>
+      </div>
+      {edit && <div className="editnote noprint">Edit mode: click any text to change it. Use ✕ to delete a line or row, and “+ Add” to add one. Changes save automatically in <b>this browser</b> only. {msg}</div>}
+      {!edit && msg && <div className="editnote noprint">{msg}</div>}
+
+      <article className="doc" style={{ opacity: ready ? 1 : 0.4 }}>
+        <header className="dh">
+          <div>
+            <h1><Ed edit={edit} v={d.header.name} on={(v) => update((c) => { c.header.name = v; })} /></h1>
+            <div className="dd"><Ed edit={edit} v={d.header.desig} on={(v) => update((c) => { c.header.desig = v; })} /></div>
+            <div className="da"><Ed edit={edit} v={d.header.address} on={(v) => update((c) => { c.header.address = v; })} /></div>
+            <div className="da"><Ed edit={edit} v={d.header.contact} on={(v) => update((c) => { c.header.contact = v; })} /></div>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/photo.jpg" alt="" />
+        </header>
+
+        {SECTIONS.map((s) => (
+          <section key={s.key} className={s.key === 'declaration' ? 'decl' : ''}>
+            <h2>{s.title}</h2>
+            {body(s)}
+          </section>
+        ))}
+        <div className="sign"><Ed edit={edit} v={d.signName} on={(v) => update((c) => { c.signName = v; })} /></div>
+      </article>
+
+      {withProofs && imgs.map((r) => (
+        <section className="proofpage" key={r.id}>
+          <div className="pcap">{label[r.entry]}</div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={r.url} alt={r.name} />
+        </section>
+      ))}
+      {withProofs && pdfs.length > 0 && <div className="editnote noprint">{pdfs.length} PDF proof(s) cannot be merged here. Open them from Attach proofs and print them separately.</div>}
+    </div>
   );
 }
