@@ -32,6 +32,7 @@ export default function Page() {
         <a href="#about">About</a><a href="#experience">Experience</a><a href="#education">Education</a>
         <a href="#research">Research</a><a href="#projects">Projects</a>
         <a className="h" href="#training">Training</a><a className="h" href="#roles">Roles</a><a href="#contact">Contact</a>
+        <a href="/full" style={{ fontWeight: 600 }}>Full view / PDF</a><a href="/proofs">Proofs</a>
       </div></div>
 
       <header className="hero"><div className="in">
