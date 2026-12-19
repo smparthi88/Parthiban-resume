@@ -119,3 +119,56 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
 .doc section{break-inside:auto}
 .doc .decl p{margin-top:2px}
 @media print{.noprint{display:none!important}}
+
+/* ================= Screen-only redesign (print/PDF keeps the classic resume look) ================= */
+@media screen{
+.fullwrap{background:linear-gradient(180deg,#e8eef7 0,#f4f6fb 340px);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.toolbar{gap:8px;padding:10px 22px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);box-shadow:0 1px 8px rgba(20,40,80,.08);border-bottom:0}
+.toolbar b{font-size:16px;margin-right:6px}
+.toolbar button,.toolbar a{border:1px solid #cfd8e6;background:#fff;color:var(--ink);border-radius:999px;padding:7px 15px;font-size:13.5px;font-weight:500;text-decoration:none;cursor:pointer;transition:.15s}
+.toolbar button:hover,.toolbar a:hover{border-color:var(--navy);color:var(--navy);background:#f3f7fc}
+.toolbar .pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.toolbar .pri:hover{background:var(--deep);color:#fff}
+.toolbar label{font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.editnote{max-width:900px;background:#eef6ff;border:1px solid #bcd6f2;color:#1b3a5c;border-radius:12px;padding:10px 16px}
+
+.doc{max-width:900px;margin:22px auto 40px;padding:0;background:transparent;box-shadow:none;font:15px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+.doc .dh{position:relative;overflow:hidden;align-items:center;border:0;margin:0 0 18px;padding:30px 34px;border-radius:20px;color:#fff;background:linear-gradient(120deg,#0f2a44,#1F4E79 60%,#2f6fa8);box-shadow:0 10px 30px rgba(31,78,121,.28)}
+.doc .dh:after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.07)}
+.doc h1{font:800 34px/1.1 Inter,system-ui,sans-serif;color:#fff;letter-spacing:.5px}
+.doc .dd{font:600 15px/1.45 Inter,sans-serif;font-style:normal;color:#cfe3f7;margin:8px 0 10px}
+.doc .da{font-size:13.5px;color:#e3eefa;opacity:.95}
+.doc .dh .ed{color:#12304d}
+.doc .dh img{position:relative;z-index:1;width:112px;height:144px;border-radius:16px;border:3px solid rgba(255,255,255,.85);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+
+.doc section{background:#fff;border:1px solid #e3e9f2;border-radius:16px;padding:20px 26px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,40,80,.05)}
+.doc h2{font:700 13px Inter,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--navy);border:0;margin:0 0 12px;padding:0 0 0 12px;border-left:4px solid var(--accent);line-height:1.2}
+.doc p{text-align:left}
+.doc li{text-align:left;margin:5px 0}
+.doc ul{padding-left:20px}
+.doc li::marker{color:var(--accent)}
+.doc h3{font:700 14px Inter,sans-serif;color:var(--deep);margin:12px 0 4px}
+.doc table{font-size:13.5px;border:1px solid #dbe3ee;border-radius:10px;border-collapse:separate;border-spacing:0;overflow:hidden;display:block;overflow-x:auto}
+.doc th,.doc td{font-size:13.5px;border:0;border-bottom:1px solid #e8edf5;padding:9px 12px;background:#fff}
+.doc th{background:#eaf1f8;color:var(--deep);font-weight:700;font-size:12.5px;white-space:nowrap}
+.doc tbody tr:nth-child(even) td{background:#f8fafd}
+.doc tbody tr:last-child td{border-bottom:0}
+.doc tbody tr:hover td{background:#f0f6fd}
+.doc table.kv td:first-child{font-weight:600;color:var(--deep);background:#f3f7fc}
+.doc .decl p{font-style:italic;color:var(--mut)}
+.doc .sign{margin:14px 6px 0;font-weight:700;color:var(--deep)}
+.doc .ed{border-radius:4px;outline:1px dashed #9db6d3;background:#f1f7ff}
+.doc .x{border-radius:50%;width:20px;height:20px;padding:0;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
+.doc .x:hover{background:#b3261e;color:#fff}
+.doc .add{border-radius:999px;margin-top:10px;padding:5px 14px;font-weight:600;background:#f3f8ff}
+.doc .add:hover{background:var(--navy);color:#fff}
+.proofpage{border-radius:16px;max-width:900px}
+}
+@media screen and (max-width:640px){
+.toolbar{padding:8px 10px}.toolbar label{display:none}
+.doc{margin:12px 8px 30px}
+.doc .dh{flex-direction:column-reverse;align-items:flex-start;padding:22px 20px;gap:14px}
+.doc h1{font-size:26px}.doc .dh img{width:90px;height:116px}
+.doc section{padding:16px 16px 14px;border-radius:14px}
+}
+.doc table:not(.kv) td:nth-child(3),.doc table:not(.kv) td:nth-child(4){white-space:nowrap;overflow-wrap:normal}
