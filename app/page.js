@@ -130,7 +130,7 @@ export default function Resume() {
         </header>
 
         {SECTIONS.map((s) => (
-          <section key={s.key} className={s.key === 'declaration' ? 'decl' : ''}>
+          <section key={s.key} className={'sec-' + s.key + (s.key === 'declaration' ? ' decl' : '')}>
             <h2>{s.title}</h2>
             {body(s)}
           </section>
