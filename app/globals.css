@@ -204,15 +204,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
 }
 @media screen and (min-width:1000px){
 .fullwrap{background:radial-gradient(1200px 500px at 10% -10%,#dbe8f8 0,transparent 60%),radial-gradient(900px 400px at 100% 0,#fdf1dc 0,transparent 55%),#f4f6fb}
-.doc{max-width:1180px;display:grid;grid-template-columns:320px minmax(0,1fr);column-gap:26px;align-items:start;margin-top:26px}
-.doc .dh{grid-column:1;grid-row:1/span 40;position:sticky;top:78px;flex-direction:column-reverse;align-items:center;text-align:center;gap:20px;padding:30px 24px 28px;margin:0;border-radius:24px;background:linear-gradient(170deg,#0c2238 0,#1F4E79 70%,#2c6aa3 100%)}
-.doc .dh:after{right:-80px;top:auto;bottom:-80px;width:260px;height:260px}
-.doc .dh img{width:170px;height:170px;border-radius:50%;border:5px solid rgba(255,255,255,.9);box-shadow:0 0 0 6px rgba(200,135,43,.55),0 12px 28px rgba(0,0,0,.35);object-position:50% 12%}
-.doc h1{font-size:28px;letter-spacing:1px}
-.doc .dd{font-size:13.5px;color:#d7e8fa;margin:10px 0 14px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.18)}
-.doc .da{font-size:13px;line-height:1.6;word-break:break-word}
-.doc>section,.doc>.sign{grid-column:2}
-.doc section{padding:22px 28px 20px;transition:box-shadow .2s,transform .2s}
+.doc section{transition:box-shadow .2s,transform .2s}
 .doc section:hover{box-shadow:0 10px 28px rgba(31,78,121,.10);transform:translateY(-1px)}
 }
 @media print{
